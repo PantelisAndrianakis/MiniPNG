@@ -60,7 +60,8 @@ This tool helps you reduce the file size of your PNG images. It:
 
 ## Building from source
 
-If you want to build the program yourself:
-1. Make sure you have Rust installed
-2. Run `cargo build --release`
-3. Find the program in the target/release folder
+Install CMake 3.20 or later and Visual Studio 2022 or later, or put MinGW `g++` and Make on `PATH`. On Debian or Ubuntu, install `build-essential cmake`.
+
+Run `Build.bat` on Windows or `./Build.sh` on Linux. The first build fetches Zopfli 1.0.3, which includes LodePNG. Both scripts write `MiniPNG` and `Tests` to `Bin` and run `Tests`.
+
+See the [coding style](Documentation/CodingStyle.md) before contributing.
