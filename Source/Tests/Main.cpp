@@ -95,6 +95,10 @@ int main()
 	}
 
 	check(quantizeImageWithMedian(twoColors, 128).pixels == twoColors.pixels, "median cut keeps two colors");
+	twoColors.at(1, 1)[3] = 128;
+	twoColors.at(6, 6)[3] = 0;
+	const Image translucent = quantizeImageWithMedian(twoColors, 128);
+	check(translucent.at(1, 1)[3] == 128 && translucent.at(6, 6)[3] == 0 && translucent.at(0, 0)[3] == 255, "median cut keeps alpha");
 
 	const Image flat = {16, 16, std::vector<uint8_t>(16 * 16 * 4, 128)};
 	check(recommendDitheringMode(flat) == DitheringMode::None, "flat image needs no dithering");

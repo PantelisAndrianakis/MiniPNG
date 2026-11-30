@@ -87,7 +87,7 @@ static bool splitBox(ColorBox& box, ColorBox& upper)
 	return true;
 }
 
-// Frequency weighted average color of the box, always opaque.
+// Frequency weighted average color of the box. Its alpha is unused, output pixels keep their own.
 static uint32_t averageColor(const ColorBox& box)
 {
 	uint64_t sum[3] = {0, 0, 0};
@@ -140,13 +140,16 @@ static uint32_t findClosestPaletteColor(uint32_t color, const std::vector<uint32
 
 Image quantizeImageWithMedian(const Image& image, size_t maxColors)
 {
-	// Every 4th pixel in both directions is enough, median cut needs color variety, not every pixel. The ordered map keeps the result deterministic.
+	// Every 4th pixel in both directions is enough, median cut needs color variety, not every pixel. Invisible pixels would only waste palette entries. The ordered map keeps the result deterministic.
 	std::map<uint32_t, uint32_t> colorCounts;
 	for (int y = 0; y < image.height; y += 4)
 	{
 		for (int x = 0; x < image.width; x += 4)
 		{
-			colorCounts[packColor(image.at(x, y))]++;
+			if (image.at(x, y)[3] > 0)
+			{
+				colorCounts[packColor(image.at(x, y))]++;
+			}
 		}
 	}
 
@@ -202,11 +205,14 @@ Image quantizeImageWithMedian(const Image& image, size_t maxColors)
 			const uint32_t color = packColor(image.at(x, y));
 			std::unordered_map<uint32_t, uint32_t>::iterator cached = cache.find(color);
 			const uint32_t quantized = cached != cache.end() ? cached->second : cache.emplace(color, findClosestPaletteColor(color, palette)).first->second;
+			// The palette only replaces the color, alpha stays as it was.
 			uint8_t* target = result.at(x, y);
-			for (int c = 0; c < 4; c++)
+			for (int c = 0; c < 3; c++)
 			{
 				target[c] = static_cast<uint8_t>(colorChannel(quantized, c));
 			}
+
+			target[3] = image.at(x, y)[3];
 		}
 	});
 

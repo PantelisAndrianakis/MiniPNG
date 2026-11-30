@@ -4,5 +4,5 @@
 
 #include "Minify.h"
 
-// Reduces the image to at most maxColors colors with the median cut algorithm. Every output pixel gets alpha 255.
+// Reduces the image to at most maxColors colors with the median cut algorithm. Alpha is kept per pixel.
 Image quantizeImageWithMedian(const Image& image, size_t maxColors);
